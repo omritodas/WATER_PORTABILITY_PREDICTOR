@@ -11,13 +11,16 @@ from sklearn.impute import SimpleImputer
 
 df=pd.read_csv("water_potability.csv")
 
-df['ph'].fillna(df['ph'].mean(),inplace=True)
-df['Sulfate'].fillna(df['Sulfate'].mean(),inplace=True)
-df['Trihalomethanes'].fillna(df['Trihalomethanes'].mean(),inplace=True)
+#Handle missing values
+df['ph'].fillna(df['ph'].mean())
+df['Sulfate'].fillna(df['Sulfate'].mean())
+df['Trihalomethanes'].fillna(df['Trihalomethanes'].mean())
 
+#splite the dataset
 X=df.drop("Potability",axis=1)
 y=df["Potability"]
 
+#Handle extream values
 def handle_outliers(df):
   df_copy=df.copy()
   for col in df_copy.columns:
@@ -30,6 +33,7 @@ def handle_outliers(df):
   return df_copy
 X=handle_outliers(X)
 
+#Scaling
 scale=StandardScaler()
 num_scaling=Pipeline(
     steps=[
@@ -38,24 +42,28 @@ num_scaling=Pipeline(
     ]
 )
 
+#Preprocess pipeline
 preprocessing=Pipeline(
     steps=[
         ("num_col",num_scaling)
     ]
 )
 
+#splite for train test
 X_train,X_test,y_train,y_test=train_test_split(X,y,test_size=0.25,random_state=42)
 
 SVC_model=Pipeline(
   steps=[
     ("preprocessing",preprocessing),
-    ("model",SVC(kernel='rbf',C=1.0,gamma='scale'))
+    ("model",SVC(kernel='rbf',C=1.01,gamma='scale',random_state=42))
   ]
 )
 
 SVC_model.fit(X_train,y_train)
 
-with open("SVC_MODEL.pkl",'wb') as f:
-    pickle.dump(SVC_model,f)
+y_pred=SVC_model.predict(X_test)
 
-print("Model trained and saved successfully.")
+print("ACC:",accuracy_score(y_test,y_pred))
+
+with open("SVC_model.pkl",'wb') as f:
+  pickle.dump(SVC_model,f)

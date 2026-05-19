@@ -3,11 +3,11 @@ import pickle
 import pandas as pd 
 import numpy as np
 
-with open("SVC_MODEL.pkl",'rb') as f:
+with open("SVC_model.pkl",'rb') as f:
     model=pickle.load(f)
 
 
-def drinkable_water_predictor(
+def water_potability(
         ph,hardness,solids,chloramines,sulfate,
         conductivity,organic_carbon,trihalomethanes,
         turbidity
@@ -26,9 +26,9 @@ def drinkable_water_predictor(
             )
     prediction=model.predict(input_df)
     if prediction[0]==0:
-        return "The water is not drinkable"
+        return "The water is not Potability"
     else:
-        return "The water is drinkable"
+        return "The water is Potability"
     
 
 inputs=[
@@ -45,7 +45,7 @@ inputs=[
 
 
 app=gr.Interface(
-        fn=drinkable_water_predictor,
+        fn=water_potability,
         inputs=inputs,
         outputs="text",
         title="HSC Result Predictor"
