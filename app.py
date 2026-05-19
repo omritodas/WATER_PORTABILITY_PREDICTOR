@@ -48,7 +48,7 @@ app=gr.Interface(
         fn=water_potability,
         inputs=inputs,
         outputs="text",
-        title="HSC Result Predictor"
+        title="Water_protability_Predictor"
 )
 
 app.launch()
